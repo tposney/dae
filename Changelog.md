@@ -1,3 +1,6 @@
+### 14.6.13
+* DAE now needs Foundry 14.371 (from 14.369), as midi-qol 14.7.4 does.
+
 ### 14.6.12
 * Security: removed the socket action that let any connected client have the GM's client run a macro of its choosing (unused by DAE and by the modules checked).
 * Added: setting Approve scripts stored on items (Automatic: on with midi-qol 14.20.0 or later). Item, activity and effect macro text runs on a client only if a Gamemaster approved it, a Trusted user wrote it, the running user wrote it, or it is unchanged from a module's or the system's compendium. Text is recorded as written when saved in DAE's macro editor or effect sheet. API: `DAE.scriptApproval`.
