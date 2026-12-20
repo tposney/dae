@@ -19,7 +19,7 @@ import { approvalEnforced, onRecordsChanged, scriptHash, vouchedBy } from "./scr
  * those that can make huge strings (repeat, padStart, padEnd) or call a function from data (replace)
  */
 export const READ_METHODS = new Set(["includes", "some", "every", "find", "findIndex", "filter", "has", "get", "first",
-  "startsWith", "endsWith", "toLowerCase", "toLocaleLowerCase", "getActionType", "getFlag", "test", "match",
+  "startsWith", "endsWith", "toLowerCase", "toLocaleLowerCase", "getActionType", "getByType", "getFlag", "test", "match",
   "flat", "flatMap", "map", "reduce", "concat", "slice", "join", "indexOf", "lastIndexOf", "at", "keys", "values", "entries",
   "toSorted", "toReversed", "trim", "split", "toUpperCase", "toLocaleUpperCase", "substring", "localeCompare", "toFixed"]);
 
