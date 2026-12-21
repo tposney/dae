@@ -227,13 +227,14 @@ export function getEffectItem(effect: EffectInput | null | undefined): Item.Impl
 }
 
 /**
- * For items being deleted, the cards of effects they applied (on actors and unlinked tokens) that hold no snapshot
- * of the item, so its data can still be found once it is gone. By item uuid.
+ * For deleted items, the cards of effects they applied (on actors and unlinked tokens) that hold no snapshot of the
+ * item, so its data can still be found once it is gone. By item uuid. An unlinked token's effects are read from its
+ * stored delta: reading `token.delta` builds the token's actor, for every token of every scene.
  */
 export function cardsNeedingSnapshot(items: Iterable<Item.Implementation>): Map<string, string[]> {
   const itemUuids = new Set([...items].map(item => item.uuid));
   const cards = new Map<string, Set<string>>();
-  const check = (effect: ActiveEffect.Implementation) => {
+  const check = (effect: EffectInput) => {
     const source = getEffectSource(effect);
     if (!source.itemUuid || !source.messageUuid || !itemUuids.has(source.itemUuid)) return;
     if (!cards.has(source.itemUuid)) cards.set(source.itemUuid, new Set());
@@ -242,7 +243,7 @@ export function cardsNeedingSnapshot(items: Iterable<Item.Implementation>): Map<
   for (const actor of game.actors ?? []) for (const effect of actor.effects) check(effect);
   for (const scene of game.scenes ?? []) {
     for (const token of scene.tokens) {
-      if (!token.actorLink) for (const effect of token.delta?.effects ?? []) check(effect);
+      if (!token.actorLink) for (const effect of token._source.delta?.effects ?? []) check(effect);
     }
   }
   const result = new Map<string, string[]>();

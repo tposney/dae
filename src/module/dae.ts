@@ -1,4 +1,4 @@
-import { applyActiveEffects, socketlibSocket } from "./GMAction.js";
+import { applyActiveEffects, socketlibSocket, storeItemSnapshots } from "./GMAction.js";
 import { warn, error, debug, setDebugLevel, i18n, i18nFormat, debugEnabled } from "../dae.js";
 import { ActiveEffects } from "./apps/ActiveEffects.js";
 import { macroActorUpdate } from "./daeMacros.js";
@@ -2070,14 +2070,16 @@ export async function createItemHook(item: Item.Implementation, options: Item.Da
   return;
 }
 
-/** Items being deleted keep their data on the cards of effects they applied, for those effects' item lookups. */
-function snapshotDeletedItems(items: Iterable<Item.Implementation>, userId: string) {
-  if (game.user?.id !== userId) return;
+/**
+ * Deleted items keep their data on the cards of effects they applied, for those effects' item lookups. The active
+ * GM's client does it, from its own copy of the item, whoever deleted it: other clients do nothing.
+ */
+function snapshotDeletedItems(items: Iterable<Item.Implementation>) {
+  if (!game.users?.activeGM?.isSelf) return;
   try {
     const byItem = new Map([...items].map(item => [item.uuid, item]));
     for (const [itemUuid, messageUuids] of cardsNeedingSnapshot(byItem.values())) {
-      socketlibSocket.executeAsGM("storeItemSnapshots", { itemData: byItem.get(itemUuid)!.toObject(), messageUuids })
-        .catch(err => console.warn("dae | storeItemSnapshots", err));
+      storeItemSnapshots(byItem.get(itemUuid)!.toObject(), messageUuids).catch(err => console.warn("dae | storeItemSnapshots", err));
     }
   } catch (err) {
     console.warn("dae | snapshotDeletedItems", err);
@@ -2514,8 +2516,8 @@ export function daeInitActions() {
   Hooks.on("createActiveEffect", createActiveEffectHook);
   registerDependentConditionWrappers();
 
-  Hooks.on("preDeleteItem", (item: Item.Implementation, options: object, userId: string) => snapshotDeletedItems([item], userId));
-  Hooks.on("preDeleteActor", (actor: Actor.Implementation, options: object, userId: string) => snapshotDeletedItems(actor.items, userId));
+  Hooks.on("deleteItem", (item: Item.Implementation) => snapshotDeletedItems([item]));
+  Hooks.on("deleteActor", (actor: Actor.Implementation) => snapshotDeletedItems(actor.items));
   Hooks.on("deleteActiveEffect", deleteActiveEffectHook);
   //  Hooks.on("preDeleteActiveEffect", preDeleteActiveEffectHook); - moved wrapper to avoid race conditions
   Hooks.on("preUpdateActiveEffect", recordDisabledSuppressedHook);

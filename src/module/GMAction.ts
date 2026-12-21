@@ -31,15 +31,14 @@ export let setupSocket = () => {
   socketlibSocket.register("removeActorItem", _removeActorItem);
   socketlibSocket.register("_updateActor", _updateActor)
   socketlibSocket.register("itemReplaceEffects", _itemReplaceEffects);
-  socketlibSocket.register("storeItemSnapshots", _storeItemSnapshots);
 }
 
-/** Keep a deleted item's data on the cards of effects it applied (see cardsNeedingSnapshot). */
-async function _storeItemSnapshots(data: { itemData: Item.Source, messageUuids: string[] }) {
-  for (const uuid of data.messageUuids) {
+/** A deleted item's data on the cards that hold none (see cardsNeedingSnapshot): the active GM's client calls it */
+export async function storeItemSnapshots(itemData: Item.Source, messageUuids: string[]) {
+  for (const uuid of messageUuids) {
     const message = fromUuidSync(uuid as MustBeValidUuid<string>);
     if (!(message instanceof ChatMessage) || message.flags?.dae?.itemSnapshot) continue;
-    await message.setFlag("dae", "itemSnapshot", data.itemData);
+    await message.setFlag("dae", "itemSnapshot", itemData);
   }
 }
 
