@@ -1,5 +1,6 @@
 ### 14.6.14
-* Fixed: on a player's client, the first deletion of an item or actor after a reload built the actor of every unlinked token in every scene (seconds in a world with hundreds of tokens, a hang in larger ones) [#25](https://github.com/tposney/dae/issues/25). The search for chat cards that need a copy of the deleted item now reads the tokens' stored data, and the Gamemaster's client does it after the deletion from its own copy of the item: other clients do nothing, and no item data is sent to the Gamemaster's client to store.
+* Fixed: the first time a player deleted an item or an actor after loading the world, their browser froze, for seconds in a world with hundreds of unlinked tokens and far longer in a larger one; deleting no longer slows down with the number of tokens in the world. [#25](https://github.com/tposney/dae/issues/25), thanks @alexivenkov for the report and the analysis.
+* Added: conditions and change values may read an item's activities of one type with `getByType`.
 
 ### 14.6.13
 * DAE now needs Foundry 14.371 (from 14.369), as midi-qol 14.7.4 does.
