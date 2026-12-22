@@ -123,12 +123,19 @@ export function vouchedBy(hash: string, runner: User.Implementation | null | und
 // ---- compendium content ----
 
 const packTexts = new Map<string, Promise<Set<string>>>();
+/** The same, once fetched: for an answer without waiting (checkScriptNow) */
+const packTextsFetched = new Map<string, Set<string>>();
+
+/** The compendium source of a document, or of the top-level document it is embedded in */
+function compendiumSource(document: foundry.abstract.Document.Any | null | undefined): string | undefined {
+  let source = sourceOf(document);
+  for (let doc = document?.parent; !source && doc; doc = doc.parent) source = sourceOf(doc);
+  return source;
+}
 
 /** The script text hashes in a document's source in a module's or the system's compendium (none if not from one) */
 function compendiumHashes(document: foundry.abstract.Document.Any | null | undefined): Promise<Set<string>> {
-  let source = sourceOf(document);
-  // An embedded document: its top-level document's source
-  for (let doc = document?.parent; !source && doc; doc = doc.parent) source = sourceOf(doc);
+  const source = compendiumSource(document);
   if (!source?.startsWith("Compendium.")) return Promise.resolve(new Set());
   const packId = source.split(".").slice(1, 3).join(".");
   const pack = game.packs?.get(packId);
@@ -137,6 +144,7 @@ function compendiumHashes(document: foundry.abstract.Document.Any | null | undef
   if (!found) {
     found = fromUuid(source).then(doc => new Set(scriptTexts(doc?.toObject()).map(scriptHash))).catch(() => new Set<string>());
     packTexts.set(source, found);
+    void found.then(hashes => packTextsFetched.set(source, hashes));
   }
   return found;
 }
@@ -220,6 +228,20 @@ export async function checkScript(text: string, { document }: { document?: found
   if (vouched) return { allowed: true, reason: vouched };
   if ((await compendiumHashes(document)).has(hash)) return { allowed: true, reason: "compendium" };
   return { allowed: false, reason: "refused" };
+}
+
+/**
+ * The same decision where it can be made without waiting, else undefined (its compendium source is not fetched yet):
+ * for code that must run the script before it returns, as a hook that changes a pending update does
+ */
+export function checkScriptNow(text: string, { document }: { document?: foundry.abstract.Document.Any | null } = {}): ScriptCheck | undefined {
+  if (!approvalEnforced()) return { allowed: true, reason: "off" };
+  const hash = scriptHash(text);
+  const vouched = vouchedBy(hash);
+  if (vouched) return { allowed: true, reason: vouched };
+  const source = compendiumSource(document);
+  if (source && packTextsFetched.get(source)?.has(hash)) return { allowed: true, reason: "compendium" };
+  return undefined;
 }
 
 /** Tell the user a script was refused */

@@ -10,7 +10,7 @@ import { AnyMutableObject, AnyObject, InexactPartial } from "fvtt-types/utils";
 import { TokenOrDocument } from "../globals.js";
 import { setupSpecialDurationHooks, getDeprecatedSpecialDurMap, fetchDurationParams } from "./specialDurations.js";
 import { resolveItemFromEffect, resolveMacro, createFunctionMacro, isFunctionPath, getItemMacroCommand as _getItemMacroCommand } from "./lib/macroResolution.js";
-import { checkScript, notifyRefused } from "./lib/scriptApproval.js";
+import { checkScript, checkScriptNow, notifyRefused } from "./lib/scriptApproval.js";
 import { requestApproval } from "./apps/ScriptApproval.js";
 import { registerChangeHandler, getChangeHandler, isRegisteredMacroKey, getChangeDestination, getAllMacroEffectKeys, type ChangeHandlerContext } from "./lib/changeHandlerRegistry.js";
 import { filterEffectsForTargeting } from "./lib/effectFiltering.js";
@@ -2197,7 +2197,9 @@ export function preUpdateActorHook(candidate: Actor.Implementation, updates: Act
         ui.notifications?.error(`There was an error running your macro. See the console (F12) for details`);
         error("dae | Error evaluating macro for onUpdateActor", err)
       } };
-      if (checkDocument === undefined || !macroText) runMacro(macroText);
+      // Run before this hook returns wherever the check needs no fetch: the macro may change the pending update
+      // (lastArg.updates), which is sent as soon as the hook returns
+      if (checkDocument === undefined || !macroText || checkScriptNow(macroText, { document: checkDocument })?.allowed) runMacro(macroText);
       else checkScript(macroText, { document: checkDocument }).then(check => {
         if (check.allowed) return runMacro(macroText);
         requestApproval({ text: macroText!, name: checkDocument?.name ?? macroName, kind: "macro", source: checkDocument?.uuid });

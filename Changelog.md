@@ -1,6 +1,7 @@
 ### 14.6.14
 * Fixed: the first time a player deleted an item or an actor after loading the world, their browser froze, for seconds in a world with hundreds of unlinked tokens and far longer in a larger one; deleting no longer slows down with the number of tokens in the world. [#25](https://github.com/tposney/dae/issues/25), thanks @alexivenkov for the report and the analysis.
 * Added: conditions and change values may read an item's activities of one type with `getByType`.
+* Fixed: an item's macro run by `flags.dae.onUpdateTarget` ran after the update it was called for had been sent, so a change the macro made to that update was lost (since 14.6.12): midi-qol's Arcane Ward sample item took the damage on its ward and the hit points were lost as well. The macro again runs before the update is sent.
 
 ### 14.6.13
 * DAE now needs Foundry 14.371 (from 14.369), as midi-qol 14.7.4 does.
