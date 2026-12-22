@@ -2,7 +2,7 @@
   "id": "dae",
   "title": "Dynamic effects using Active Effects (DAE)",
   "description": "Replacement for dynamic effects",
-  "version": "14.6.13",
+  "version": "14.6.14",
   "authors": [
     {
       "name": "tposney",
@@ -102,7 +102,7 @@
   },
   "url": "https://github.com/tposney/dae",
   "manifest": "https://github.com/tposney/dae/releases/download/latest-dnd6/module.json",
-  "download": "https://github.com/tposney/dae/releases/download/v14.6.13/dae-v14.6.13.zip",
+  "download": "https://github.com/tposney/dae/releases/download/v14.6.14/dae-v14.6.14.zip",
   "readme": "https://github.com/tposney/dae/blob/dnd6/Readme.md",
   "changelog": "https://github.com/tposney/dae/blob/dnd6/Changelog.md",
   "bugs": "https://github.com/tposney/dae/issues",
