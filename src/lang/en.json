@@ -2752,9 +2752,9 @@
   "dae.ConditionBuilder.Sample.save": "Save",
   "dae.RuleKey.D20": "D20 applies to attacks, checks and saves alike.",
   "dae.RuleKey.Conditions": "This change's conditions are checked at each roll, against that roll.",
-  "dae.RuleValue.Advantage.1": "Advantage",
+  "dae.RuleValue.Advantage.+1": "Advantage",
   "dae.RuleValue.Advantage.-1": "Disadvantage",
-  "dae.RuleValue.Advantage.=1": "Always advantage",
+  "dae.RuleValue.Advantage.=+1": "Always advantage",
   "dae.RuleValue.Advantage.=-1": "Always disadvantage",
   "dae.RuleValue.Advantage.>=0": "Can't have disadvantage",
   "dae.RuleValue.Advantage.<=0": "Can't have advantage"

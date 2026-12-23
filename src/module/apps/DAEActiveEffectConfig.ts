@@ -11,7 +11,7 @@ const DEFAULT_PHASE = "initial";
 import { DAEFieldBrowser } from "./FieldBrowser.js";
 import { InputAutocomplete, checkChangeValue, referenceData, takesFormula, valueSuggestions } from "./ChangeAutocomplete.js";
 import { addConditionBuilderButtons } from "./ConditionBuilder.js";
-import { advantageRuleOptions, isRuleChangeType } from "./ruleConditions.js";
+import { advantageRuleOptions, advantageRuleValue, isRuleChangeType } from "./ruleConditions.js";
 import { cannotRollDice, wrapBareDice } from "../lib/diceValues.js";
 import { isMaxHpKey } from "../lib/currentHp.js";
 import { migrateEffectData } from "../migration.js";
@@ -686,6 +686,7 @@ Hooks.on("renderEffectChangeConfig", async (app: foundry.applications.api.Applic
     const fromChange = pendingValue !== undefined;
     let value = pendingValue ?? valueField.value;
     pendingValue = undefined;
+    if (typeSelect?.value === "dnd5e.advantage") value = advantageRuleValue(value);
     // A creature size changed by steps (Add/Subtract a number) takes a number, not a size.
     const stepping = key === "system.traits.size" && ["add", "subtract"].includes(typeSelect?.value ?? "");
     const options: Record<string, string> | undefined = stepping ? undefined :

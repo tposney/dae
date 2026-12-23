@@ -202,7 +202,12 @@ export function sampleRolls(effect: ActiveEffect.Implementation, ruleKey: string
   return samples;
 }
 
-/** dnd5e's advantage rule values, by what they do. */
+/** dnd5e's advantage rule values, by what they do, spelled as dnd5e's own editor spells them. */
 export function advantageRuleOptions(): Record<string, string> {
-  return Object.fromEntries(["1", "-1", "=1", "=-1", ">=0", "<=0"].map(value => [value, i18n(`dae.RuleValue.Advantage.${value}`)]));
+  return Object.fromEntries(["+1", "-1", "=+1", "=-1", ">=0", "<=0"].map(value => [value, i18n(`dae.RuleValue.Advantage.${value}`)]));
+}
+
+/** dnd5e reads "1" as "+1" and "=1" as "=+1": a stored value in the short form is shown as the option */
+export function advantageRuleValue(value: string): string {
+  return ({ "1": "+1", "=1": "=+1" } as Record<string, string>)[value] ?? value;
 }
