@@ -73,6 +73,7 @@
   "dae.sr": "Short Rest",
   "dae.lr": "Long Rest",
   "dae.joinCombat": "Joins Combat",
+  "dae.combatStart": "Combat Starts",
   "dae.primary": "Primary",
   "dae.secondary": "Secondary",
   "dae.tertiary": "Tertiary",

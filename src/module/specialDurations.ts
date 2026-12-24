@@ -330,6 +330,19 @@ export function preCreateCombatantHook(combatant: Combatant.Implementation, data
   actionQueue.add(expireEffects, actor, effects, { "expiry-reason": "join-combat" });
 }
 
+// ---- Combat Start expiry (special duration) ----
+// Whatever the effect's duration and its one core expiry (core's own combatStart expiry waits for the duration to run
+// out first): an effect that lasts 10 minutes or until a fight starts, whichever comes first
+export function combatStartHook(combat: Combat.Implementation) {
+  for (const combatant of combat.combatants) {
+    const actor = combatant.actor;
+    if (!actor) continue;
+    const effects = getActorEffects(actor, { includeEnchantments: true })
+      .filter(ef => ef.flags?.dae?.specialDuration?.includes("combatStart"));
+    actionQueue.add(expireEffects, actor, effects, { "expiry-reason": "combat-start" });
+  }
+}
+
 /**
  * Whether an effect started later than this world's clock (imported from a world whose clock is further on): its
  * duration would run from that start and never end here, so it starts now instead.
@@ -348,6 +361,7 @@ function isResponsibleGM(): boolean { return game.users.activeGM?.isSelf; }
 export function setupSpecialDurationHooks() {
   Hooks.on("preDeleteCombat", preDeleteCombatHook);
   Hooks.on("preCreateCombatant", preCreateCombatantHook);
+  Hooks.on("combatStart", combatStartHook);
 
   Hooks.on("preUpdateCombat", (combat, update, options, user) => {
     foundry.utils.setProperty(options, "dae.combat.round", combat.round);

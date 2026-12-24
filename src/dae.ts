@@ -71,6 +71,7 @@ Hooks.once('ready', () => {
     // turnStart, turnEnd, turnStartSource, turnEndSource, combatEnd removed —
     // now handled by v14 core duration.expiry + DAE source/target expiry events
     daeSpecialDurations["joinCombat"] = i18n("dae.joinCombat");
+    daeSpecialDurations["combatStart"] = i18n("dae.combatStart");
     daeMacroRepeats = {
       "none": "",
       "startEveryTurn": i18n("dae.startEveryTurn"),
