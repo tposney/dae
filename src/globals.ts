@@ -43,6 +43,7 @@ declare module "fvtt-types/configuration" {
       }) => void;
       "babel.ready": () => void;
       "dnd5e.getUnknownAttributeLabel": (attr: string, options: { actor?: Actor.Implementation, item?: Item.Implementation, label?: string }) => void;
+      "dnd5e.restCompleted": (actor: Actor.Implementation, result: { newDay?: boolean } | undefined, config: { newDay?: boolean } | undefined) => void;
       // dnd5e's per-change editor; DAE attaches the field browser to its key input.
       "renderEffectChangeConfig": (app: foundry.applications.api.ApplicationV2, element: HTMLElement,
         context?: object, options?: object) => void;

@@ -1,3 +1,8 @@
+### 14.6.15
+* Added: effect expiry New Day. An effect with it ends when the calendar passes a sunrise (midnight on a calendar with no sunrise), for linked and unlinked creatures, and when its creature finishes a rest that starts a new day. With dnd5e's Daily Recovery set to manual, only the rest ends it. An effect created with midi-qol's New Day special duration and no duration gets the expiry instead.
+* Added: special duration Combat Starts. The effect ends when its creature's combat begins, whatever its own duration; joining a combat that has not started does not end it.
+* Changed: on dnd5e 6.1, the advantage rule values are offered in dnd5e's own spellings (`+1`, `=+1`); a stored `1` or `=1` shows as that option.
+
 ### 14.6.14
 * Fixed: the first time a player deleted an item or an actor after loading the world, their browser froze, for seconds in a world with hundreds of unlinked tokens and far longer in a larger one; deleting no longer slows down with the number of tokens in the world. [#25](https://github.com/tposney/dae/issues/25), thanks @alexivenkov for the report and the analysis.
 * Added: conditions and change values may read an item's activities of one type with `getByType`.

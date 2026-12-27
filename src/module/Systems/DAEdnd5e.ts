@@ -5,6 +5,12 @@ import { daeSpecialDurations, debug, debugEnabled, error, i18n, i18nFormat, warn
 import { addAutoFields } from "../apps/DAEActiveEffectConfig.js";
 import { BaseValuesInner, actionQueue, actorFromUuid, classIdentifierRef, daeApplyActiveEffects, daeApplyChange, daeShouldApplyChange, daeMacro, daeInitMacroActors, effectIsTransfer, enumerateBaseValues, getSelfTarget, getStaticID, libWrapper, localizationMap, midiActive, noDupDamageMacro, pendingInitMacroEffects, processEffectChanges, usesLegacyApplication } from "../dae.js";
 import { DAESystem, ValidSpec, wildcardEffects } from "./DAESystem.js";
+import { expireEffect, isResponsibleGM } from "../specialDurations.js";
+
+/** The expiry event of an effect that lasts until the next day begins */
+const NEW_DAY = "newDay";
+const dnd5eSettings = () => (globalThis as { dnd5e?: { settings?: { calendarConfig?: { manualRecovery?: boolean } } } }).dnd5e?.settings;
+const effectRegistry = () => (CONFIG.ActiveEffect.documentClass as unknown as { registry: { refresh(event: string, context?: object): Promise<void> } }).registry;
 import { grantOnRolledPlacement } from "../lib/currentHp.js";
 import { getEffectItemData, getEffectSource } from "../lib/effectSource.js";
 
@@ -537,7 +543,11 @@ export class DAESystemDND5E extends DAESystem {
     for (const [original, updated] of MOVED_BONUS_PATHS) this.fieldMappings[`system.${original}`] = { key: `system.${updated}`, type: "add" };
 
     Hooks.callAll("dae.addFieldMappings", this.fieldMappings);
-    warn("system is ", game.system)
+    warn("system is ", game.system);
+    // An expiry event (duration.expiry "newDay"): core's effect registry tracks the effects that wait for it
+    (CONFIG.ActiveEffect as unknown as { expiryEvents: Record<string, string> }).expiryEvents[NEW_DAY] = "DND5E.REST.NewDay.Label";
+    // As dnd5e's rest expiries: it has no duration of its own and is named by its event
+    (CONFIG.ActiveEffect.documentClass as unknown as { DURATIONLESS_EXPIRIES?: Set<string> }).DURATIONLESS_EXPIRIES?.add(NEW_DAY);
     if (game.modules.get("dnd5e-custom-skills")?.active) {
       wildcardEffects.push(/system\.skills\..*\.value/);
       wildcardEffects.push(/system\.skills\..*\.ability/);
@@ -609,6 +619,23 @@ export class DAESystemDND5E extends DAESystem {
 
 
   public static setupActions(): void {
+    /*
+     * A new day, as it recovers dnd5e's daily uses: the calendar's sunrise (midnight on a calendar without one) as
+     * world time passes, or, with dnd5e's Daily Recovery by hand, a rest that starts one. dnd5e reports what passed
+     * on the time update (CalendarData5e.onUpdateWorldTime).
+     */
+    Hooks.on("updateWorldTime", (_time, delta, options) => {
+      if (!isResponsibleGM() || !(delta > 0) || dnd5eSettings()?.calendarConfig?.manualRecovery) return;
+      const deltas = (options as { dnd5e?: { deltas?: { sunrises?: number | null, midnights?: number } } } | undefined)?.dnd5e?.deltas;
+      if ((deltas?.sunrises ?? deltas?.midnights ?? 0) > 0) void effectRegistry().refresh(NEW_DAY);
+    });
+    // On the client that rested (the creature's owner): only that client learns of the rest
+    Hooks.on("dnd5e.restCompleted", async (actor, result, config) => {
+      if (!(result?.newDay ?? config?.newDay)) return;
+      for (const effect of actor.allApplicableEffects()) {
+        if ((effect.duration as { expiry?: string }).expiry === NEW_DAY && !effect.disabled) await expireEffect(effect);
+      }
+    });
   }
 
   // No preCreateActiveEffect override: dnd5e creates rider conditions itself on effect creation

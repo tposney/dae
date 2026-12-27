@@ -293,7 +293,10 @@ function migrateDeprecatedSpecialDurations(effectData: any): void {
   const specialDurs = effectData.flags?.dae?.specialDuration;
   if (!Array.isArray(specialDurs)) return;
   // the pending document is prepared: an unset duration reads Infinity
-  const migrated = migratedSpecialDurations(effectData._source?.duration ?? effectData.duration, specialDurs);
+  const duration = effectData._source?.duration ?? effectData.duration;
+  const migrated = migratedSpecialDurations(duration, specialDurs)
+    // New Day (once a special duration midi added) is an expiry event: it takes the slot of an effect with no duration and no other expiry
+    ?? (specialDurs.includes("newDay") && !duration?.expiry && typeof duration?.value !== "number" ? { expiry: "newDay", remaining: specialDurs.filter(sd => sd !== "newDay") } : null);
   if (!migrated) return;
   if (debugEnabled > 0) warn("Migrating deprecated special duration on effect creation", effectData.name, "→", migrated.expiry);
   effectData.updateSource({ "duration.expiry": migrated.expiry, "flags.dae.specialDuration": migrated.remaining });
@@ -356,7 +359,7 @@ export function startsInFuture(source: object): boolean {
 // ---- Hook registration ----
 
 // @ts-expect-error v14 game.users.activeGM not in fvtt-types yet
-function isResponsibleGM(): boolean { return game.users.activeGM?.isSelf; }
+export function isResponsibleGM(): boolean { return game.users.activeGM?.isSelf; }
 
 export function setupSpecialDurationHooks() {
   Hooks.on("preDeleteCombat", preDeleteCombatHook);
