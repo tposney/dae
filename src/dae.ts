@@ -93,7 +93,7 @@ Hooks.once('ready', () => {
      * redirected, so overlapping refreshes and unrelated deletes or updates pass untouched.
      */
     // @ts-expect-error v14 ActiveEffect.registry not in fvtt-types yet
-    const registry: { refresh: Function, has(effect: ActiveEffect.Implementation): boolean } & Iterable<ActiveEffect.Implementation> = foundry.documents.ActiveEffect.registry;
+    const registry: { refresh: Function, has(effect: ActiveEffect.Implementation): boolean, delete(effect: ActiveEffect.Implementation): boolean } & Iterable<ActiveEffect.Implementation> = foundry.documents.ActiveEffect.registry;
     const origRefresh = registry.refresh;
     type Refresh = { event: string, before: Set<ActiveEffect.Implementation>, redirects: Map<ActiveEffect.Implementation, "delete" | "update"> };
     const refreshes: Refresh[] = [];
@@ -110,7 +110,15 @@ Hooks.once('ready', () => {
       return `duration-expired:${event === "updateWorldTime" ? event : (expiry ?? event)}`;
     }
 
+    // An effect still registered though its token is gone (dnd5e replacing a transformed unlinked token as it reverts):
+    // core would try to end it on a parent that no longer exists
+    const tokenGone = (effect: ActiveEffect.Implementation): boolean => {
+      const token = (effect as { actor?: Actor.Implementation | null }).actor?.token;
+      return !!token && !token.parent?.tokens.has(token.id!);
+    };
+
     registry.refresh = async function(event, context) {
+      for (const effect of [...this]) if (tokenGone(effect)) this.delete(effect);
       const refresh: Refresh = { event, before: new Set(this), redirects: new Map() };
       refreshes.push(refresh);
       try {

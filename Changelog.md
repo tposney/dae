@@ -1,6 +1,7 @@
 ### 14.6.15
 * Added: effect expiry New Day. An effect with it ends when the calendar passes a sunrise (midnight on a calendar with no sunrise), for linked and unlinked creatures, and when its creature finishes a rest that starts a new day. With dnd5e's Daily Recovery set to manual, only the rest ends it. An effect created with midi-qol's New Day special duration and no duration gets the expiry instead.
 * Added: special duration Combat Starts. The effect ends when its creature's combat begins, whatever its own duration; joining a combat that has not started does not end it.
+* Fixed: when a transformed creature on an unlinked token reverted (dnd5e replaces its token), the next turn or passage of time could show "A parent Document provided to the database operation must be a Document instance" as Foundry tried to end an effect on the token that was gone.
 * Changed: on dnd5e 6.1, the advantage rule values are offered in dnd5e's own spellings (`+1`, `=+1`); a stored `1` or `=1` shows as that option.
 
 ### 14.6.14
